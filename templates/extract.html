@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Ekstrak Pesan - Steganografi LSB{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="text-center mb-12">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+            <i class="fas fa-search mr-3 text-blue-600"></i>
+            Ekstrak Pesan
+        </h1>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+            Upload gambar yang berisi pesan tersembunyi untuk mengekstrak pesan rahasia
+        </p>
+    </div>
+
+    <!-- jika tidak ada pesan yang diekstrak -->
+   {% if not extracted_message %}
+<!-- Upload Form -->
+<div class="card p-8 mb-10 shadow-lg rounded-2xl bg-white border border-gray-200">
+    <form method="POST" enctype="multipart/form-data" id="extractForm">
+        <div class="space-y-8">
+
+            <!-- Image Upload -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-800 mb-3 flex items-center">
+                    <i class="fas fa-image mr-2 text-blue-500"></i>
+                    Pilih Gambar dengan Pesan Tersembunyi
+                </label>
+
+                <div class="border-4 border-dashed border-gray-300 hover:border-blue-400 transition-all rounded-xl p-6 text-center cursor-pointer upload-area bg-gray-50 relative"
+                    id="uploadArea">
+                    <input type="file" name="image" id="imageInput"
+                        class="hidden"
+                        accept=".png,.jpg,.jpeg" required>
+
+                    <div id="uploadContent">
+                        <i class="fas fa-cloud-upload-alt text-5xl text-gray-400 mb-4"></i>
+                        <p class="text-lg font-medium text-gray-700">Klik untuk upload gambar</p>
+                        <p class="text-sm text-gray-500">atau drag & drop file di sini</p>
+                        <p class="text-xs text-gray-400 mt-2">PNG, JPG, JPEG (Maks. 16MB)</p>
+                    </div>
+                </div>
+
+                <!-- Image Preview -->
+                <div id="imagePreview" class="hidden mt-4">
+                    <div class="bg-gray-100 p-4 rounded-xl shadow-inner">
+                        <img id="previewImg"
+                            class="max-w-full h-64 object-contain mx-auto rounded-lg shadow-md border border-gray-300">
+                        <p id="fileName" class="text-sm text-gray-600 text-center mt-3 font-medium"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Box -->
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 shadow-sm">
+                <div class="flex items-start">
+                    <div class="text-blue-600 text-xl mr-3">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-blue-900">Informasi Penting</h3>
+                        <ul class="list-disc list-inside mt-2 text-sm text-blue-900 space-y-1">
+                            <li>Pastikan gambar yang diupload memang berisi pesan tersembunyi</li>
+                            <li>Gunakan gambar hasil (.png) dari proses steganografi</li>
+                            <li>Format JPG mungkin mengalami kompresi yang merusak pesan</li>
+                            <li>Proses ekstraksi akan otomatis mendeteksi pesan tersembunyi</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="flex justify-center">
+                <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-10 py-3 text-lg rounded-xl font-semibold shadow-md transition-all flex items-center gap-2"
+                    id="submitBtn">
+                    <i class="fas fa-search"></i>
+                    Ekstrak Pesan
+                </button>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<!-- jika ada pesan yang sudah diekstrak -->
+    {% else %}
+    <!-- Results Section -->
+    <div class="space-y-8">
+        <!-- Success Message -->
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-8 text-center">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-md">
+                <i class="fas fa-check-circle text-3xl text-green-600"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Pesan Berhasil Diekstrak!</h2>
+            <p class="text-gray-600 mb-6">
+                Pesan rahasia telah berhasil diekstrak dari gambar: <strong>{{ filename }}</strong>
+            </p>
+        </div>
+
+        <!-- Extracted Message -->
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-8">
+            <h3 class="text-xl font-semibold text-gray-900 mb-4">
+                <i class="fas fa-comment-dots mr-2 text-blue-600"></i>
+                Pesan Rahasia
+            </h3>
+            <div class="bg-gray-50 border border-gray-300 rounded-lg p-6 shadow-inner">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-quote-left text-xl text-blue-600"></i>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <p class="text-gray-900 whitespace-pre-wrap font-medium text-lg leading-relaxed">{{ extracted_message }}</p>
+                    </div>
+                    <div class="flex-shrink-0 ml-4">
+                        <i class="fas fa-quote-right text-xl text-blue-600"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Copy Button -->
+            <div class="mt-6 flex justify-center">
+                <button onclick="copyMessage(event)" 
+                        class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors duration-200 cursor-pointer shadow-md hover:shadow-lg">
+                    <i class="fas fa-copy mr-2"></i>
+                    Salin Pesan
+                </button>
+            </div>
+        </div>
+
+        <!-- Message Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 text-center hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <i class="fas fa-font text-blue-700"></i>
+                </div>
+                <h4 class="text-lg font-semibold text-gray-900 mb-2">Jumlah Karakter</h4>
+                <p class="text-2xl font-bold text-blue-700">{{ extracted_message|length }}</p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 text-center hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <i class="fas fa-file-alt text-green-700"></i>
+                </div>
+                <h4 class="text-lg font-semibold text-gray-900 mb-2">Jumlah Kata</h4>
+                <p class="text-2xl font-bold text-green-700">{{ extracted_message.split()|length }}</p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 text-center hover:shadow-xl transition-shadow">
+                <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <i class="fas fa-check text-purple-700"></i>
+                </div>
+                <h4 class="text-lg font-semibold text-gray-900 mb-2">Status</h4>
+                <p class="text-lg font-semibold text-purple-700">Berhasil</p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{{ url_for('extract_message') }}" 
+               class="btn-primary px-6 py-3">
+                <i class="fas fa-search mr-2"></i>
+                Ekstrak Pesan Lain
+            </a>
+            <a href="{{ url_for('hide_message') }}" 
+               class="btn-secondary px-6 py-3">
+                <i class="fas fa-plus-circle mr-2"></i>
+                Sembunyikan Pesan
+            </a>
+            <a href="{{ url_for('calculate_psnr') }}" 
+               class="btn-secondary px-6 py-3">
+                <i class="fas fa-chart-line mr-2"></i>
+                Hitung PSNR
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // File upload handling
+    const uploadArea = document.getElementById('uploadArea');
+    const imageInput = document.getElementById('imageInput');
+    
+    if (uploadArea && imageInput) {
+        uploadArea.addEventListener('click', () => {
+            imageInput.click();
+        });
+        
+        imageInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    const img = document.getElementById('previewImg');
+                    const fileName = document.getElementById('fileName');
+                    
+                    if (preview && img && fileName) {
+                        img.src = e.target.result;
+                        fileName.textContent = file.name;
+                        preview.classList.remove('hidden');
+                    }
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+
+// FIX: event harus diterima agar event.target tidak undefined
+function copyMessage(event) {
+    const message = `{{ extracted_message|replace('\n', '\\n')|replace('\r', '\\r') }}`;
+    
+    navigator.clipboard.writeText(message).then(function() {
+        const button = event.target.closest('button');
+        const originalText = button.innerHTML;
+
+        button.innerHTML = '<i class="fas fa-check mr-2"></i>Tersalin!';
+        button.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+        button.classList.add('bg-green-700');
+
+        setTimeout(() => {
+            button.innerHTML = originalText;
+            button.classList.remove('bg-green-700');
+            button.classList.add('bg-blue-600', 'hover:bg-blue-700');
+        }, 2000);
+    });
+}
+</script>
+{% endblock %}

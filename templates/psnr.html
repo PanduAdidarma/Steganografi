@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}Perhitungan PSNR - Steganografi LSB{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="text-center mb-12">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+            <i class="fas fa-chart-line mr-3 text-blue-600"></i>
+            Perhitungan PSNR
+        </h1>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+            Upload gambar asli (cover) dan gambar hasil (stego) untuk menghitung nilai PSNR
+        </p>
+    </div>
+
+   {% if not psnr_value %}
+<!-- Upload Form -->
+<div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-10 mb-10 transition-all duration-300">
+    <form method="POST" enctype="multipart/form-data" id="psnrForm">
+        <div class="space-y-10">
+            
+            <!-- Cover Image Upload -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                    <i class="fas fa-image text-blue-500"></i>
+                    Gambar Asli (Cover Image)
+                </label>
+
+                <div class="upload-area group relative cursor-pointer border-2 border-dashed border-gray-300 hover:border-blue-400 transition-all duration-300 rounded-xl p-8 text-center bg-gray-50" id="coverUploadArea">
+                    <input type="file" name="cover_image" id="coverImageInput" class="hidden" accept=".png,.jpg,.jpeg,.gif,.bmp" required>
+
+                    <div id="coverUploadContent" class="flex flex-col items-center">
+                        <i class="fas fa-cloud-upload-alt text-5xl text-gray-400 group-hover:text-blue-500 transition"></i>
+                        <p class="text-lg font-medium text-gray-700 mt-4">Klik untuk upload gambar asli</p>
+                        <p class="text-sm text-gray-500">atau drag and drop file</p>
+                        <p class="text-xs text-gray-400 mt-2">PNG, JPG, JPEG, GIF, BMP (Maks. 16MB)</p>
+                    </div>
+                </div>
+
+                <!-- Cover Image Preview -->
+                <div id="coverImagePreview" class="hidden mt-4">
+                    <div class="bg-gray-100 p-4 rounded-xl shadow-inner">
+                        <img id="coverPreviewImg" class="max-w-full h-52 object-contain mx-auto rounded-lg shadow">
+                    </div>
+                    <p id="coverFileName" class="text-sm text-gray-600 text-center mt-2"></p>
+                </div>
+            </div>
+
+            <!-- Stego Image Upload -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                    <i class="fas fa-image text-green-500"></i>
+                    Gambar Hasil (Stego Image)
+                </label>
+
+                <div class="upload-area group relative cursor-pointer border-2 border-dashed border-gray-300 hover:border-green-400 transition-all duration-300 rounded-xl p-8 text-center bg-gray-50" id="stegoUploadArea">
+                    <input type="file" name="stego_image" id="stegoImageInput" class="hidden" accept=".png,.jpg,.jpeg,.gif,.bmp" required>
+
+                    <div id="stegoUploadContent" class="flex flex-col items-center">
+                        <i class="fas fa-cloud-upload-alt text-5xl text-gray-400 group-hover:text-green-500 transition"></i>
+                        <p class="text-lg font-medium text-gray-700 mt-4">Klik untuk upload gambar hasil</p>
+                        <p class="text-sm text-gray-500">atau drag and drop file</p>
+                        <p class="text-xs text-gray-400 mt-2">PNG, JPG, JPEG, GIF, BMP (Maks. 16MB)</p>
+                    </div>
+                </div>
+
+                <!-- Stego Image Preview -->
+                <div id="stegoImagePreview" class="hidden mt-4">
+                    <div class="bg-gray-100 p-4 rounded-xl shadow-inner">
+                        <img id="stegoPreviewImg" class="max-w-full h-52 object-contain mx-auto rounded-lg shadow">
+                    </div>
+                    <p id="stegoFileName" class="text-sm text-gray-600 text-center mt-2"></p>
+                </div>
+            </div>
+
+            <!-- Info Box -->
+            <div class="bg-yellow-50 border border-yellow-300 rounded-xl p-5 shadow-sm flex gap-4">
+                <div class="text-yellow-500 text-2xl">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-yellow-800">Catatan Penting</h3>
+                    <div class="mt-2 text-sm text-yellow-700">
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Kedua gambar harus memiliki dimensi yang sama</li>
+                            <li>Cover image adalah gambar asli sebelum penyembunyian pesan</li>
+                            <li>Stego image adalah gambar setelah penyembunyian pesan</li>
+                            <li>Semakin tinggi nilai PSNR, semakin baik kualitas gambarnya</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="flex justify-center">
+                <button type="submit" class="px-10 py-3 rounded-xl text-lg font-semibold bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-center gap-2">
+                    <i class="fas fa-calculator"></i>
+                    Hitung PSNR
+                </button>
+            </div>
+
+        </div>
+    </form>
+</div>
+{% else %}
+
+<!-- Results Section -->
+<div class="space-y-10">
+
+    <!-- PSNR Result -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-10 text-center transition-all duration-300 hover:shadow-2xl">
+        <div class="w-28 h-28 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-7 shadow-inner">
+            <i class="fas fa-chart-line text-5xl text-blue-600"></i>
+        </div>
+
+        <h2 class="text-4xl font-extrabold text-gray-900 mb-3 tracking-tight">
+            {{ "%.4f"|format(psnr_value) }} dB
+        </h2>
+
+        <p class="text-xl text-gray-500 mb-4">Nilai PSNR</p>
+
+        <div class="inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold shadow-sm
+            {% if psnr_value >= 40 %}
+                bg-green-100 text-green-800
+            {% elif psnr_value >= 30 %}
+                bg-yellow-100 text-yellow-800
+            {% else %}
+                bg-red-100 text-red-800
+            {% endif %}
+        ">
+            <i class="fas fa-{% if psnr_value >= 40 %}check-circle{% elif psnr_value >= 30 %}exclamation-circle{% else %}times-circle{% endif %} mr-2"></i>
+            {% if psnr_value >= 40 %}Kualitas Sangat Baik{% elif psnr_value >= 30 %}Kualitas Baik{% else %}Kualitas Perlu Diperbaiki{% endif %}
+        </div>
+    </div>
+
+    <!-- Detailed Analysis -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Detail Gambar -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-7">
+            <h3 class="text-xl font-semibold text-gray-900 mb-5 flex items-center gap-2">
+                <i class="fas fa-info-circle text-blue-600"></i>
+                Detail Gambar
+            </h3>
+
+            <div class="space-y-4">
+                <div>
+                    <p class="text-sm text-gray-600">Gambar Cover:</p>
+                    <p class="font-medium text-gray-900">{{ cover_filename }}</p>
+                    <p class="text-xs text-gray-500">{{ cover_size }} pixels</p>
+                    <p class="text-xs text-blue-600 font-medium mt-1">
+                        <i class="fas fa-file mr-1"></i>{{ "%.2f"|format(cover_file_size) }} KB
+                    </p>
+                </div>
+
+                <div class="h-px bg-gray-200"></div>
+
+                <div>
+                    <p class="text-sm text-gray-600">Gambar Stego:</p>
+                    <p class="font-medium text-gray-900">{{ stego_filename }}</p>
+                    <p class="text-xs text-gray-500">{{ stego_size }} pixels</p>
+                    <p class="text-xs text-green-600 font-medium mt-1">
+                        <i class="fas fa-file mr-1"></i>{{ "%.2f"|format(stego_file_size) }} KB
+                    </p>
+                </div>
+                
+                <div class="h-px bg-gray-200"></div>
+                
+                <div class="bg-blue-50 rounded-lg p-3 border border-blue-200">
+                    <p class="text-xs text-blue-900 font-medium">
+                        <i class="fas fa-exchange-alt mr-1"></i>Perbedaan Ukuran:
+                    </p>
+                    <p class="text-sm text-blue-800 font-semibold mt-1">
+                        {{ "%.2f"|format(stego_file_size - cover_file_size) }} KB
+                        {% if stego_file_size > cover_file_size %}
+                            <span class="text-xs">(+{{ "%.2f"|format(((stego_file_size - cover_file_size) / cover_file_size) * 100) }}%)</span>
+                        {% elif stego_file_size < cover_file_size %}
+                            <span class="text-xs">({{ "%.2f"|format(((stego_file_size - cover_file_size) / cover_file_size) * 100) }}%)</span>
+                        {% else %}
+                            <span class="text-xs">(0%)</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interpretasi PSNR -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-7">
+            <h3 class="text-xl font-semibold text-gray-900 mb-5 flex items-center gap-2">
+                <i class="fas fa-lightbulb text-yellow-500"></i>
+                Interpretasi PSNR
+            </h3>
+
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">≥ 40 dB</span>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                        <span class="text-sm font-medium">Sangat Baik</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">30–40 dB</span>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 bg-yellow-500 rounded-full"></span>
+                        <span class="text-sm font-medium">Baik</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">20–30 dB</span>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 bg-orange-500 rounded-full"></span>
+                        <span class="text-sm font-medium">Cukup</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">&lt; 20 dB</span>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+                        <span class="text-sm font-medium">Kurang Baik</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Technical Details -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-7">
+        <h3 class="text-xl font-semibold text-gray-900 mb-5 flex items-center gap-2">
+            <i class="fas fa-cog text-purple-600"></i>
+            Detail Teknis
+        </h3>
+
+        <div class="bg-gray-50 rounded-xl p-5 border border-gray-200 shadow-inner">
+            <h4 class="font-medium text-gray-900 mb-2">Formula PSNR:</h4>
+
+            <p class="text-sm font-mono text-gray-900 mb-2">
+                PSNR = 20 × log₁₀(MAX / √MSE)
+            </p>
+
+            <p class="text-xs text-gray-700">
+                MAX = 255 (nilai pixel maksimum), MSE = Mean Squared Error
+            </p>
+
+            <p class="text-xs text-gray-700 mt-2">
+                MSE menghitung rata-rata kuadrat selisih pixel antara gambar asli dan gambar hasil.
+            </p>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+
+        <a href="{{ url_for('calculate_psnr') }}"
+           class="px-7 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-95 transition flex items-center gap-2">
+            <i class="fas fa-calculator"></i>
+            Hitung PSNR Lain
+        </a>
+
+        <a href="{{ url_for('hide_message') }}"
+           class="px-7 py-3 rounded-xl bg-gray-100 border border-gray-300 text-gray-700 font-semibold hover:bg-gray-200 transition flex items-center gap-2">
+            <i class="fas fa-plus-circle"></i>
+            Sembunyikan Pesan
+        </a>
+
+        <a href="{{ url_for('extract_message') }}"
+           class="px-7 py-3 rounded-xl bg-gray-100 border border-gray-300 text-gray-700 font-semibold hover:bg-gray-200 transition flex items-center gap-2">
+            <i class="fas fa-search"></i>
+            Ekstrak Pesan
+        </a>
+
+    </div>
+
+</div>
+
+{% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Cover image upload handling
+    const coverUploadArea = document.getElementById('coverUploadArea');
+    const coverImageInput = document.getElementById('coverImageInput');
+    
+    if (coverUploadArea && coverImageInput) {
+        coverUploadArea.addEventListener('click', () => {
+            coverImageInput.click();
+        });
+        
+        coverImageInput.addEventListener('change', function(e) {
+            handleImageUpload(e, 'cover');
+        });
+    }
+    
+    // Stego image upload handling
+    const stegoUploadArea = document.getElementById('stegoUploadArea');
+    const stegoImageInput = document.getElementById('stegoImageInput');
+    
+    if (stegoUploadArea && stegoImageInput) {
+        stegoUploadArea.addEventListener('click', () => {
+            stegoImageInput.click();
+        });
+        
+        stegoImageInput.addEventListener('change', function(e) {
+            handleImageUpload(e, 'stego');
+        });
+    }
+    
+    function handleImageUpload(e, type) {
+        if (e.target.files.length > 0) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const preview = document.getElementById(type + 'ImagePreview');
+                const img = document.getElementById(type + 'PreviewImg');
+                const fileName = document.getElementById(type + 'FileName');
+                
+                if (preview && img && fileName) {
+                    img.src = e.target.result;
+                    fileName.textContent = file.name;
+                    preview.classList.remove('hidden');
+                }
+            };
+            
+            reader.readAsDataURL(file);
+        }
+    }
+});
+</script>
+{% endblock %}

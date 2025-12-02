@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Beranda - Steganografi LSB{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="gradient-bg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="text-center">
+            <h1 class="text-4xl md:text-6xl font-bold text-blue-900 mb-6">
+                <i class="fas fa-eye-slash mr-4"></i>
+                Steganografi LSB
+            </h1>
+            <p class="text-xl md:text-2xl text-blue-800 mb-8 max-w-3xl mx-auto">
+                Sembunyikan pesan rahasia Anda di dalam gambar dengan aman menggunakan metode Least Significant Bit
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{{ url_for('hide_message') }}" 
+                   class="inline-flex border-b border-blue-700 items-center justify-center px-8 py-3 text-base font-medium rounded-md text-blue-700 hover:bg-white transition-colors hover:text-blue-600 duration-200 shadow-lg hover:shadow-xl">
+                    <i class="fas fa-plus-circle mr-2"></i>
+                    Sembunyikan Pesan
+                </a>
+                <a href="{{ url_for('extract_message') }}" 
+                   class="inline-flex items-center border-b border-blue-700 justify-center px-8 py-3 text-base font-medium rounded-md text-blue-700 hover:bg-white hover:text-blue-600 transition-colors duration-200 shadow-lg hover:shadow-xl">
+                    <i class="fas fa-search mr-2"></i>
+                    Ekstrak Pesan
+                </a>
+                <a href="{{ url_for('calculate_psnr') }}" 
+                   class="inline-flex items-center border-b border-blue-700 justify-center px-8 py-3 text-base font-medium rounded-md text-blue-700 hover:bg-white hover:text-blue-600 transition-colors duration-200 shadow-lg hover:shadow-xl">
+                    <i class="fas fa-chart-line mr-2"></i>
+                    Hitung PSNR
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-blue-900 mb-4">
+                Cara Kerja
+            </h2>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                Proses steganografi dalam langkah-langkah sederhana
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <!-- Step 1 -->
+            <div class="text-center bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-300">
+                <div class="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-md">
+                    <span class="text-2xl font-bold text-white">1</span>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">Upload Gambar</h3>
+                <p class="text-gray-600">
+                    Pilih gambar yang ingin digunakan sebagai cover untuk menyembunyikan pesan
+                </p>
+            </div>
+            
+            <!-- Step 2 -->
+            <div class="text-center bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-300">
+                <div class="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-md">
+                    <span class="text-2xl font-bold text-white">2</span>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">Masukkan Pesan</h3>
+                <p class="text-gray-600">
+                    Tulis pesan rahasia yang ingin disembunyikan di dalam gambar
+                </p>
+            </div>
+            
+            <!-- Step 3 -->
+            <div class="text-center bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-300">
+                <div class="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-md">
+                    <span class="text-2xl font-bold text-white">3</span>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">Proses LSB</h3>
+                <p class="text-gray-600">
+                    Algoritma LSB menyembunyikan pesan dengan mengubah bit terakhir pixel gambar
+                </p>
+            </div>
+            
+            <!-- Step 4 -->
+            <div class="text-center bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-300">
+                <div class="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-md">
+                    <span class="text-2xl font-bold text-white">4</span>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">Download & Analisis</h3>
+                <p class="text-gray-600">
+                    Unduh gambar hasil dan lihat analisis kualitas dengan perhitungan PSNR
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Access Section -->
+<div class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-blue-900 mb-4">
+                Akses Cepat
+            </h2>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                Pilih fitur yang ingin Anda gunakan
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <a href="{{ url_for('hide_message') }}" class="card p-8 rounded-xl shadow-lg hover:scale-105 transition-transform text-center hover:shadow-xl transition-shadow duration-300 group">
+                <div class="w-16 h-16 bg-blue-100 group-hover:bg-blue-200 rounded-full flex items-center justify-center mx-auto mb-6 transition-colors duration-300">
+                    <i class="fas fa-plus-circle text-2xl text-blue-600"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">Sembunyikan Pesan</h3>
+                <p class="text-gray-600">
+                    Upload gambar dan sembunyikan pesan rahasia Anda menggunakan algoritma LSB
+                </p>
+            </a>
+            
+            <a href="{{ url_for('extract_message') }}" class="card p-8 rounded-xl shadow-lg hover:scale-105 transition-transform text-center hover:shadow-xl transition-shadow duration-300 group">
+                <div class="w-16 h-16 bg-green-100 group-hover:bg-green-200 rounded-full flex items-center justify-center mx-auto mb-6 transition-colors duration-300">
+                    <i class="fas fa-search text-2xl text-green-600"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">Ekstrak Pesan</h3>
+                <p class="text-gray-600">
+                    Upload gambar yang berisi pesan tersembunyi dan ekstrak pesan rahasia di dalamnya
+                </p>
+            </a>
+            
+            <a href="{{ url_for('calculate_psnr') }}" class="card p-8 rounded-xl shadow-lg hover:scale-105 transition-transform text-center hover:shadow-xl transition-shadow duration-300 group">
+                <div class="w-16 h-16 bg-purple-100 group-hover:bg-purple-200 rounded-full flex items-center justify-center mx-auto mb-6 transition-colors duration-300">
+                    <i class="fas fa-chart-line text-2xl text-purple-600"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">Hitung PSNR</h3>
+                <p class="text-gray-600">
+                    Bandingkan kualitas gambar asli dengan gambar hasil steganografi
+                </p>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="py-20 bg-blue-600">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class=" text-3xl md:text-4xl font-bold text-white mb-4">
+            Siap Mencoba?
+        </h2>
+        <p class="text-xl text-white mb-8 max-w-2xl mx-auto">
+            Mulai sembunyikan pesan rahasia Anda sekarang juga dengan teknologi steganografi LSB terdepan
+        </p>
+       <div class="inline-block">
+    <a href="{{ url_for('hide_message') }}" 
+       class="inline-flex transform items-center hover:shadow-xl transition-shadow hover:shadow-xl hover:scale-110 justify-center px-8 py-3 
+              text-base font-medium rounded-md text-blue-600 bg-white 
+              transition-transform duration-200">
+        <i class="fas fa-rocket mr-2"></i>
+        Mulai Sekarang
+    </a>
+</div>
+
+
+    </div>
+</div>
+{% endblock %}

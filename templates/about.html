@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Tentang - Steganografi LSB{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="text-center mb-12">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+            <i class="fas fa-info-circle mr-3 text-blue-600"></i>
+            Tentang Steganografi LSB
+        </h1>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+            Pelajari lebih lanjut tentang teknologi steganografi dan metode Least Significant Bit yang kami gunakan
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+        <!-- What is Steganography -->
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-8 hover:shadow-xl transition-shadow">
+            <div class="flex items-center mb-6">
+                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4 shadow-sm">
+                    <i class="fas fa-eye-slash text-xl text-blue-600"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Apa itu Steganografi?</h2>
+            </div>
+            <div class="space-y-4 text-gray-600">
+                <p>
+                    Steganografi adalah seni dan ilmu menyembunyikan informasi dalam media lain sedemikian rupa 
+                    sehingga keberadaan informasi tersembunyi tidak dapat dideteksi oleh pihak yang tidak berwenang.
+                </p>
+                <p>
+                    Berbeda dengan kriptografi yang mengenkripsi data agar tidak bisa dibaca, steganografi 
+                    menyembunyikan fakta bahwa komunikasi rahasia sedang berlangsung.
+                </p>
+                <ul class="list-disc list-inside space-y-2">
+                    <li>Keamanan melalui kerahasiaan</li>
+                    <li>Media cover tetap terlihat normal</li>
+                    <li>Tidak menimbulkan kecurigaan</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- LSB Method -->
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-8 hover:shadow-xl transition-shadow">
+            <div class="flex items-center mb-6">
+                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4 shadow-sm">
+                    <i class="fas fa-code text-xl text-green-600"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Metode LSB</h2>
+            </div>
+            <div class="space-y-4 text-gray-600">
+                <p>
+                    Least Significant Bit (LSB) adalah metode steganografi yang mengubah bit terakhir 
+                    (paling tidak signifikan) dari setiap pixel dalam gambar digital.
+                </p>
+                <p>
+                    Perubahan pada bit LSB menghasilkan perbedaan warna yang sangat kecil dan tidak 
+                    terlihat oleh mata manusia, sehingga gambar tetap terlihat identik.
+                </p>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-semibold text-gray-900 mb-2">Contoh:</h4>
+                    <p class="text-sm font-mono text-gray-900">
+                        Pixel asli: 11010110<br>
+                        Dengan pesan: 1101011<span class="text-red-600 font-bold">1</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technical Details -->
+    <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-8 mb-12 hover:shadow-xl transition-shadow">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">
+            <i class="fas fa-cog mr-3 text-purple-600"></i>
+            Detail Teknis
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Proses Penyembunyian</h3>
+                <ol class="list-decimal list-inside space-y-2 text-gray-600">
+                    <li>Konversi pesan teks menjadi format biner</li>
+                    <li>Baca setiap pixel gambar (RGB)</li>
+                    <li>Ganti LSB setiap komponen warna dengan bit pesan</li>
+                    <li>Tambahkan delimiter untuk menandai akhir pesan</li>
+                    <li>Simpan gambar hasil modifikasi</li>
+                </ol>
+            </div>
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Proses Ekstraksi</h3>
+                <ol class="list-decimal list-inside space-y-2 text-gray-600">
+                    <li>Baca setiap pixel gambar steganografi</li>
+                    <li>Ambil LSB dari setiap komponen warna</li>
+                    <li>Gabungkan bit-bit LSB menjadi string biner</li>
+                    <li>Hentikan ekstraksi saat menemui delimiter</li>
+                    <li>Konversi kembali ke format teks</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- PSNR Information -->
+    <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-8 mb-12 hover:shadow-xl transition-shadow">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">
+            <i class="fas fa-chart-line mr-3 text-yellow-600"></i>
+            Peak Signal-to-Noise Ratio (PSNR)
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+                <p class="text-gray-600 mb-4">
+                    PSNR adalah metrik yang digunakan untuk mengukur kualitas gambar setelah proses steganografi. 
+                    Nilai PSNR yang tinggi menunjukkan bahwa gambar hasil memiliki kualitas yang baik dan 
+                    perbedaan dengan gambar asli sangat kecil.
+                    dB adalah satuan logaritmik buat ngukur rasio sinyal.
+                    Dalam konteks steganografi, dB dipakai khusus buat PSNR (Peak Signal-to-Noise Ratio).
+                </p>
+                <div class="bg-blue-50 rounded-lg p-4">
+                    <h4 class="font-semibold text-blue-900 mb-2">Formula PSNR:</h4>
+                    <p class="text-sm font-mono text-blue-900">
+                        PSNR = 20 × log₁₀(MAX / √MSE)
+                    </p>
+                    <p class="text-xs text-blue-800 mt-1">
+                        di mana MAX = 255 (nilai pixel maksimum) dan MSE = Mean Squared Error
+                    </p>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-semibold text-gray-900 mb-4">Interpretasi Nilai PSNR:</h4>
+                <div class="space-y-3">
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-green-500 rounded-full mr-3"></div>
+                        <span class="text-gray-800">≥ 40 dB: Kualitas sangat baik (hampir identik)</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-yellow-500 rounded-full mr-3"></div>
+                        <span class="text-gray-800">30-40 dB: Kualitas baik (perbedaan minimal)</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-red-500 rounded-full mr-3"></div>
+                        <span class="text-gray-800">< 30 dB: Kualitas perlu diperbaiki</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technology Stack -->
+    <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-8 hover:shadow-xl transition-shadow">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">
+            <i class="fas fa-laptop-code mr-3 text-blue-600"></i>
+            Teknologi yang Digunakan
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="text-center bg-white rounded-lg p-4 shadow-md hover:shadow-lg transition-shadow duration-300">
+                <div class="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <i class="fab fa-python text-2xl text-blue-600"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900">Python</h3>
+                <p class="text-sm text-gray-600">Backend logic & image processing</p>
+            </div>
+            <div class="text-center bg-white rounded-lg p-4 shadow-md hover:shadow-lg transition-shadow duration-300">
+                <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <i class="fas fa-flask text-2xl text-green-600"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900">Flask</h3>
+                <p class="text-sm text-gray-600">Web framework</p>
+            </div>
+            <div class="text-center bg-white rounded-lg p-4 shadow-md hover:shadow-lg transition-shadow duration-300">
+                <div class="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <i class="fas fa-paint-brush text-2xl text-purple-600"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900">Tailwind CSS v4</h3>
+                <p class="text-sm text-gray-600">Modern UI framework</p>
+            </div>
+            <div class="text-center bg-white rounded-lg p-4 shadow-md hover:shadow-lg transition-shadow duration-300">
+                <div class="w-16 h-16 bg-yellow-100 rounded-lg flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <i class="fas fa-image text-2xl text-yellow-600"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900">PIL/Pillow</h3>
+                <p class="text-sm text-gray-600">Image manipulation library</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

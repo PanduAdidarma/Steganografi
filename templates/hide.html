@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}Sembunyikan Pesan - Steganografi LSB{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="text-center mb-12">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+            <i class="fas fa-plus-circle mr-3 text-blue-600"></i>
+            Sembunyikan Pesan
+        </h1>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+            Upload gambar dan masukkan pesan rahasia yang ingin Anda sembunyikan
+        </p>
+    </div>
+
+    {% if result_file %}
+<div class="space-y-10">
+
+    <!-- Success Section -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-10 text-center">
+        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+            <i class="fas fa-check-circle text-4xl text-green-600"></i>
+        </div>
+        <h2 class="text-3xl font-bold text-gray-900 mb-3">Pesan Berhasil Disembunyikan!</h2>
+        <p class="text-gray-600 text-lg">
+            Pesan sebanyak <span class="font-semibold text-gray-800">{{ message_length }}</span> karakter telah berhasil disisipkan ke dalam gambar.
+        </p>
+    </div>
+
+    <!-- Analysis Section -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-8">
+        <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+            <i class="fas fa-chart-line mr-3 text-blue-600"></i>Analisis Kualitas
+        </h3>
+
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="p-5 bg-blue-50 rounded-xl text-center border border-blue-200 shadow">
+                <div class="text-3xl font-bold text-blue-800">{{ "%.2f"|format(psnr) }} dB</div>
+                <div class="text-sm text-blue-900 mt-1">PSNR Value</div>
+            </div>
+
+            <div class="p-5 bg-green-50 rounded-xl text-center border border-green-200 shadow">
+                <div class="text-3xl font-bold {% if psnr >= 40 %}text-green-700{% elif psnr >= 30 %}text-yellow-700{% else %}text-red-700{% endif %}">
+                    {% if psnr >= 40 %}Excellent{% elif psnr >= 30 %}Baik{% else %}Cukup{% endif %}
+                </div>
+                <div class="text-sm text-gray-700 mt-1">Kualitas</div>
+            </div>
+
+            <div class="p-5 bg-gray-50 rounded-xl text-center border border-gray-300 shadow">
+                <div class="text-3xl font-bold text-gray-800">{{ message_length }}</div>
+                <div class="text-sm text-gray-700 mt-1">Karakter</div>
+            </div>
+        </div>
+
+        <div class="mt-6 p-4 bg-blue-50 rounded-xl border border-blue-200 text-center shadow-inner">
+            <p class="text-sm text-blue-900">
+                <i class="fas fa-info-circle mr-1"></i>PSNR ≥ 30 dB menunjukkan kualitas gambar yang baik.
+            </p>
+        </div>
+    </div>
+
+    <!-- Image Comparison -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-8">
+        <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+            <i class="fas fa-images mr-3 text-blue-600"></i>Perbandingan Gambar
+        </h3>
+
+        <div class="grid md:grid-cols-2 gap-8">
+
+            <!-- Original -->
+            <div class="text-center">
+                <h4 class="font-semibold text-gray-800 mb-3 flex items-center justify-center">
+                    <i class="fas fa-image mr-2"></i>Gambar Asli
+                </h4>
+                <div class="border-2 border-gray-300 bg-gray-50 rounded-xl p-4 shadow-md hover:shadow-xl transition-shadow">
+                    <img src="{{ url_for('uploaded_file', filename=original_file) }}"
+                         class="max-w-full max-h-64 object-contain mx-auto rounded-lg shadow-sm">
+                </div>
+                <p class="text-sm text-gray-700 mt-3 font-medium">{{ original_file }}</p>
+            </div>
+
+            <!-- Stego Image -->
+            <div class="text-center">
+                <h4 class="font-semibold text-gray-800 mb-3 flex items-center justify-center">
+                    <i class="fas fa-lock mr-2"></i>Gambar dengan Pesan
+                </h4>
+                <div class="border-2 border-green-300 bg-green-50 rounded-xl p-4 shadow-md hover:shadow-xl transition-shadow">
+                    <img src="{{ url_for('result_file', filename=result_file) }}"
+                         class="max-w-full max-h-64 object-contain mx-auto rounded-lg shadow-sm">
+                </div>
+                <p class="text-sm text-gray-700 mt-3 font-medium">{{ result_file }}</p>
+            </div>
+
+        </div>
+
+        <div class="mt-6 p-4 bg-blue-50 rounded-xl border border-blue-200 shadow-inner text-center">
+            <span class="text-sm font-medium text-blue-900">
+                <i class="fas fa-chart-line mr-1"></i>
+                Kualitas Gambar (PSNR): {{ "%.2f"|format(psnr) }} dB
+            </span>
+            <p class="text-xs text-blue-800 mt-1">
+                {% if psnr >= 40 %}Kualitas Excellent - Hampir tidak terlihat perbedaan
+                {% elif psnr >= 30 %}Kualitas Baik - Perbedaan sangat minimal
+                {% else %}Kualitas Cukup - Perbedaan terlihat{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Download Section -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-8">
+        <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+            <i class="fas fa-download mr-2 text-green-600"></i>File Download
+        </h3>
+
+        <div class="space-y-5">
+
+            <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 shadow-sm">
+                <p class="text-sm text-gray-700 font-medium mb-1">Gambar asli:</p>
+                <p class="text-gray-900 font-semibold text-sm">{{ original_file }}</p>
+            </div>
+
+            <div class="p-4 bg-green-50 rounded-xl border border-green-200 shadow-sm">
+                <p class="text-sm text-gray-700 font-medium mb-1">Gambar hasil stego:</p>
+                <p class="text-gray-900 font-semibold text-sm">{{ result_file }}</p>
+            </div>
+
+            <div class="bg-green-600 rounded-xl shadow-md hover:shadow-xl transition-all">
+                <a href="{{ url_for('download_file', filename=result_file) }}"
+                   class="w-full inline-flex items-center justify-center px-4 py-3 text-white font-semibold rounded-xl cursor-pointer">
+                    <i class="fas fa-download mr-2"></i>
+                    Download Gambar
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+        <a href="{{ url_for('hide_message') }}"
+           class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold shadow-md hover:shadow-lg transition">
+            <i class="fas fa-plus-circle mr-2"></i>
+            Sembunyikan Pesan Lain
+        </a>
+
+        <a href="{{ url_for('extract_message') }}"
+           class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-xl font-semibold shadow-md hover:shadow-lg transition">
+            <i class="fas fa-search mr-2"></i>
+            Ekstrak Pesan
+        </a>
+
+        <a href="{{ url_for('calculate_psnr') }}"
+           class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-semibold shadow-md hover:shadow-lg transition">
+            <i class="fas fa-chart-line mr-2"></i>
+            Hitung PSNR
+        </a>
+    </div>
+
+</div>
+{% else %}
+
+<!-- Upload Form -->
+<div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-10 mb-10">
+    <form method="POST" enctype="multipart/form-data" id="hideForm">
+        <div class="space-y-8">
+
+            <!-- Image Upload -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-800 mb-3 flex items-center">
+                    <i class="fas fa-image mr-2 text-blue-500"></i>
+                    Pilih Gambar Cover
+                </label>
+
+                <div class="border-2 border-dashed border-gray-300 hover:border-blue-400 transition-all rounded-xl p-6 text-center cursor-pointer bg-gray-50 shadow-inner upload-area relative"
+                     id="hideUploadArea">
+                    <input type="file" name="image" id="hideImageInput"
+                           class="hidden"
+                           accept=".png,.jpg,.jpeg,.gif,.bmp" required>
+
+                    <div id="uploadContent">
+                        <i class="fas fa-cloud-upload-alt text-5xl text-gray-400 mb-4"></i>
+                        <p class="text-lg font-medium text-gray-700">Klik untuk upload gambar</p>
+                        <p class="text-sm text-gray-500">atau drag and drop file di sini</p>
+                        <p class="text-xs text-gray-400 mt-2">
+                            PNG (Direkomendasikan), JPG, JPEG (Maks. 16MB)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Image Preview -->
+                <div id="hideImagePreview" class="hidden mt-4">
+                    <div class="bg-gray-100 p-4 rounded-xl shadow-inner border border-gray-300">
+                        <img id="hidePreviewImg"
+                             class="max-w-full h-64 object-contain mx-auto rounded-lg shadow-md">
+                        <p id="hideFileName"
+                           class="text-sm text-gray-600 text-center mt-3 font-medium"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message Input -->
+            <div>
+                <label for="message" class="block text-sm font-semibold text-gray-800 mb-2 flex items-center">
+                    <i class="fas fa-comment-dots mr-2 text-blue-500"></i>
+                    Pesan Rahasia
+                </label>
+
+                <textarea name="message" id="message" rows="6" required
+                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 shadow-inner resize-none"
+                    placeholder="Masukkan pesan rahasia yang ingin disembunyikan..."></textarea>
+
+                <div class="flex justify-between mt-2">
+                    <p class="text-sm text-gray-500 flex items-center">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Pesan akan dienkripsi menggunakan metode LSB
+                    </p>
+                    <span id="charCount" class="text-sm text-gray-500">0 karakter</span>
+                </div>
+            </div>
+
+            <!-- Warning Box -->
+            <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl shadow-md">
+                <div class="flex items-start">
+                    <i class="fas fa-exclamation-triangle text-amber-500 text-xl mr-3"></i>
+                    <div>
+                        <h4 class="text-sm font-semibold text-amber-900">Rekomendasi Format File</h4>
+                        <p class="text-sm text-amber-800 mt-1 leading-relaxed">
+                            Untuk hasil terbaik, gunakan format PNG atau BMP. Format JPG menggunakan kompresi lossy
+                            yang dapat mempengaruhi kualitas pesan tersembunyi.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="text-center">
+                <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-10 py-3 rounded-xl text-lg font-semibold shadow-lg hover:shadow-xl transition-all flex items-center gap-2 mx-auto">
+                    <i class="fas fa-eye-slash"></i>
+                    Sembunyikan Pesan
+                </button>
+            </div>
+
+        </div>
+    </form>
+</div>
+{% endif %}
+
+</div>
+{% endblock %}
