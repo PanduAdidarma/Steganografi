@@ -14,6 +14,7 @@ app.secret_key = 'supersecretkey123'  # Kunci rahasia untuk session
 UPLOAD_FOLDER = 'uploads'  # Folder untuk menyimpan file yang diunggah
 RESULT_FOLDER = 'results'  # Folder untuk menyimpan file hasil steganografi
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}  # Format file yang diizinkan
+ALLOWED_TEXT_EXTENSIONS = {'txt'}  # Format file teks yang diizinkan
 
 # Pengaturan konfigurasi aplikasi
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
@@ -28,27 +29,17 @@ def allowed_file(filename):
     """Fungsi untuk memeriksa apakah format file yang diunggah diizinkan"""
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
+def allowed_text_file(filename):
+    """Fungsi untuk memeriksa apakah format file teks yang diunggah diizinkan"""
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_TEXT_EXTENSIONS
+
 # Fungsi-fungsi untuk Steganografi LSB (Least Significant Bit)
 def ubah_teks_ke_bit(teks):
-    """Mengubah teks menjadi string biner
-    
-    Args:
-        teks (str): Teks yang akan diubah menjadi biner
-    
-    Returns:
-        str: String biner dari teks input
-    """
+    """Mengubah teks menjadi string biner"""
     return ''.join(f'{byte:08b}' for byte in teks.encode('utf-8'))
 
 def ubah_bit_ke_teks(bit):
-    """Mengubah string biner menjadi teks
-    
-    Args:
-        bit (str): String biner yang akan diubah menjadi teks
-    
-    Returns:
-        str: Teks hasil konversi dari biner
-    """
+    """Mengubah string biner menjadi teks"""
     hasil_bytes = []
     # Memproses setiap 8 bit untuk dijadikan 1 byte
     for i in range(0, len(bit), 8):
@@ -62,20 +53,7 @@ def ubah_bit_ke_teks(bit):
         return ""
 
 def sembunyikan_pesan(path_gambar_masuk, path_gambar_keluar, pesan):
-    """Menyembunyikan pesan dalam gambar menggunakan metode LSB
-    
-    Args:
-        path_gambar_masuk (str): Path file gambar input
-        path_gambar_keluar (str): Path file gambar output
-        pesan (str): Pesan yang akan disembunyikan
-    
-    Returns:
-        bool: True jika berhasil menyembunyikan pesan
-    
-    Raises:
-        ValueError: Jika pesan terlalu panjang untuk gambar
-        Exception: Jika terjadi error dalam proses
-    """
+    """Menyembunyikan pesan dalam gambar menggunakan metode LSB"""
     try:
         # Membuka dan mengonversi gambar ke format RGB
         gambar = Image.open(path_gambar_masuk)
@@ -90,8 +68,20 @@ def sembunyikan_pesan(path_gambar_masuk, path_gambar_keluar, pesan):
         
         # Memeriksa apakah gambar cukup besar untuk menampung pesan
         max_capacity = gambar.width * gambar.height * 3  # 3 channel RGB
+        max_chars = max_capacity // 8  # Konversi bit ke karakter (1 char = 8 bit)
+        
         if panjang_bit > max_capacity:
-            raise ValueError(f"Pesan terlalu panjang. Maksimal {max_capacity//8} karakter.")
+            # Hitung ukuran gambar minimum yang dibutuhkan
+            required_pixels = (panjang_bit // 3) + 1
+            suggested_width = int(math.sqrt(required_pixels))
+            suggested_height = suggested_width
+            
+            raise ValueError(
+                f"Pesan terlalu panjang untuk gambar ini.\n"
+                f"Kapasitas gambar: {max_chars:,} karakter\n"
+                f"Panjang pesan: {len(pesan):,} karakter\n"
+                f"Gunakan gambar minimal {suggested_width}x{suggested_height} pixel atau lebih besar."
+            )
         
         # Menyematkan bit pesan ke dalam LSB setiap channel RGB
         for y in range(gambar.height):
@@ -131,17 +121,7 @@ def sembunyikan_pesan(path_gambar_masuk, path_gambar_keluar, pesan):
         raise Exception(f"Error saat menyembunyikan pesan: {str(e)}")
 
 def ambil_pesan(path_gambar):
-    """Mengekstrak pesan tersembunyi dari gambar menggunakan metode LSB
-    
-    Args:
-        path_gambar (str): Path file gambar yang akan diekstrak
-    
-    Returns:
-        str: Pesan tersembunyi dalam gambar, None jika tidak ada
-    
-    Raises:
-        Exception: Jika terjadi error dalam proses ekstraksi
-    """
+    """Mengekstrak pesan tersembunyi dari gambar menggunakan metode LSB"""
     try:
         gambar = Image.open(path_gambar).convert("RGB")
         piksel = gambar.load()
@@ -173,19 +153,7 @@ def ambil_pesan(path_gambar):
 
 # Fungsi untuk menghitung kualitas gambar (PSNR - Peak Signal-to-Noise Ratio)
 def hitung_psnr(cover_path, stego_path):
-    """Menghitung nilai PSNR antara gambar asli dan gambar hasil steganografi
-    
-    Args:
-        cover_path (str): Path gambar asli (cover image)
-        stego_path (str): Path gambar hasil steganografi (stego image)
-    
-    Returns:
-        float: Nilai PSNR dalam satuan dB (decibel)
-    
-    Raises:
-        ValueError: Jika ukuran gambar tidak sama
-        Exception: Jika terjadi error dalam perhitungan
-    """
+    """Menghitung nilai PSNR antara gambar asli dan gambar hasil steganografi"""
     try:
         # Membaca dan mengonversi gambar ke array numpy
         cover = np.array(Image.open(cover_path).convert("RGB"), dtype=np.float64)
@@ -208,6 +176,7 @@ def hitung_psnr(cover_path, stego_path):
         
     except Exception as e:
         raise Exception(f"Error saat menghitung PSNR: {str(e)}")
+    
 
 # Route-route untuk aplikasi web
 @app.route('/')
@@ -229,7 +198,40 @@ def hide_message():
                 return redirect(request.url)
             
             file = request.files['image']
-            message = request.form.get('message', '').strip()
+            
+            # Cek sumber pesan: manual atau dari file
+            input_type = request.form.get('input_type', 'manual')
+            # Inisialisasi variabel pesan agar selalu terdefinisi sebelum percabangan input
+            message = ''
+            
+            if input_type == 'file':
+                # Ambil pesan dari file .txt
+                if 'text_file' not in request.files:
+                    flash('Tidak ada file teks yang dipilih', 'error')
+                    return redirect(request.url)
+                
+                text_file = request.files['text_file']
+                
+                if text_file.filename == '':
+                    flash('Tidak ada file teks yang dipilih', 'error')
+                    return redirect(request.url)
+                
+                if text_file and allowed_text_file(text_file.filename):
+                    # Baca isi file .txt
+                    try:
+                        message = text_file.read().decode('utf-8').strip()
+                        if len(message) == 0:
+                            flash('File teks kosong', 'error')
+                            return redirect(request.url)
+                    except UnicodeDecodeError:
+                        flash('File teks harus dalam format UTF-8', 'error')
+                        return redirect(request.url)
+                else:
+                    flash('Format file teks tidak didukung. Gunakan .txt', 'error')
+                    return redirect(request.url)
+            else:
+                # Ambil pesan dari input manual
+                message = request.form.get('message', '').strip()
             
             if file.filename == '':
                 flash('Tidak ada file gambar yang dipilih', 'error')

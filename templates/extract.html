@@ -29,12 +29,12 @@
                 </label>
 
                 <div class="border-4 border-dashed border-gray-300 hover:border-blue-400 transition-all rounded-xl p-6 text-center cursor-pointer upload-area bg-gray-50 relative"
-                    id="uploadArea">
-                    <input type="file" name="image" id="imageInput"
+                    id="UploadArea">
+                    <input type="file" name="image" id="ImageInput"
                         class="hidden"
                         accept=".png,.jpg,.jpeg" required>
 
-                    <div id="uploadContent">
+                    <div id="UploadContent">
                         <i class="fas fa-cloud-upload-alt text-5xl text-gray-400 mb-4"></i>
                         <p class="text-lg font-medium text-gray-700">Klik untuk upload gambar</p>
                         <p class="text-sm text-gray-500">atau drag & drop file di sini</p>
@@ -43,11 +43,11 @@
                 </div>
 
                 <!-- Image Preview -->
-                <div id="imagePreview" class="hidden mt-4">
+                <div id="ImagePreview" class="hidden mt-4">
                     <div class="bg-gray-100 p-4 rounded-xl shadow-inner">
-                        <img id="previewImg"
+                        <img id="PreviewImg"
                             class="max-w-full h-64 object-contain mx-auto rounded-lg shadow-md border border-gray-300">
-                        <p id="fileName" class="text-sm text-gray-600 text-center mt-3 font-medium"></p>
+                        <p id="FileName" class="text-sm text-gray-600 text-center mt-3 font-medium"></p>
                     </div>
                 </div>
             </div>
@@ -178,58 +178,4 @@
     {% endif %}
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    // File upload handling
-    const uploadArea = document.getElementById('uploadArea');
-    const imageInput = document.getElementById('imageInput');
-    
-    if (uploadArea && imageInput) {
-        uploadArea.addEventListener('click', () => {
-            imageInput.click();
-        });
-        
-        imageInput.addEventListener('change', function(e) {
-            if (e.target.files.length > 0) {
-                const file = e.target.files[0];
-                const reader = new FileReader();
-                
-                reader.onload = function(e) {
-                    const preview = document.getElementById('imagePreview');
-                    const img = document.getElementById('previewImg');
-                    const fileName = document.getElementById('fileName');
-                    
-                    if (preview && img && fileName) {
-                        img.src = e.target.result;
-                        fileName.textContent = file.name;
-                        preview.classList.remove('hidden');
-                    }
-                };
-                
-                reader.readAsDataURL(file);
-            }
-        });
-    }
-});
-
-// FIX: event harus diterima agar event.target tidak undefined
-function copyMessage(event) {
-    const message = `{{ extracted_message|replace('\n', '\\n')|replace('\r', '\\r') }}`;
-    
-    navigator.clipboard.writeText(message).then(function() {
-        const button = event.target.closest('button');
-        const originalText = button.innerHTML;
-
-        button.innerHTML = '<i class="fas fa-check mr-2"></i>Tersalin!';
-        button.classList.remove('bg-blue-600', 'hover:bg-blue-700');
-        button.classList.add('bg-green-700');
-
-        setTimeout(() => {
-            button.innerHTML = originalText;
-            button.classList.remove('bg-green-700');
-            button.classList.add('bg-blue-600', 'hover:bg-blue-700');
-        }, 2000);
-    });
-}
-</script>
 {% endblock %}

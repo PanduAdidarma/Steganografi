@@ -4,6 +4,8 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeFileUpload();        // Inisialisasi upload file
     initializeCharacterCounter();  // Inisialisasi penghitung karakter
     initializeFormValidation();    // Inisialisasi validasi form
+    initializeMessageInputToggle(); // Inisialisasi toggle input pesan
+    initializeTextFileUpload();    // Inisialisasi upload file .txt
 });
 
 // Fungsi Upload File
@@ -164,6 +166,190 @@ function initializeCharacterCounter() {
     });
 }
 
+// Toggle Input Pesan (Manual vs File)
+function initializeMessageInputToggle() {
+    const manualBtn = document.getElementById('manualInputBtn');
+    const fileBtn = document.getElementById('fileInputBtn');
+    const manualArea = document.getElementById('manualInputArea');
+    const fileArea = document.getElementById('fileInputArea');
+    const inputTypeField = document.getElementById('inputType');
+    const messageTextarea = document.getElementById('message');
+
+    // Jika elemen tidak ditemukan, keluar dari fungsi
+    if (!manualBtn || !fileBtn || !manualArea || !fileArea || !inputTypeField) return;
+
+    // Event untuk tombol input manual
+    manualBtn.addEventListener('click', function() {
+        // Aktifkan mode manual
+        inputTypeField.value = 'manual';
+        
+        // Update tampilan tombol
+        manualBtn.classList.remove('border-gray-300', 'bg-white', 'text-gray-700');
+        manualBtn.classList.add('border-blue-600', 'bg-blue-600', 'text-white');
+        
+        fileBtn.classList.remove('border-blue-600', 'bg-blue-600', 'text-white');
+        fileBtn.classList.add('border-gray-300', 'bg-white', 'text-gray-700', 'hover:bg-gray-50');
+        
+        // Tampilkan area manual, sembunyikan area file
+        manualArea.classList.remove('hidden');
+        fileArea.classList.add('hidden');
+        
+        // Set required pada textarea
+        if (messageTextarea) {
+            messageTextarea.setAttribute('required', 'required');
+        }
+    });
+
+    // Event untuk tombol input file
+    fileBtn.addEventListener('click', function() {
+        // Aktifkan mode file
+        inputTypeField.value = 'file';
+        
+        // Update tampilan tombol
+        fileBtn.classList.remove('border-gray-300', 'bg-white', 'text-gray-700');
+        fileBtn.classList.add('border-blue-600', 'bg-blue-600', 'text-white');
+        
+        manualBtn.classList.remove('border-blue-600', 'bg-blue-600', 'text-white');
+        manualBtn.classList.add('border-gray-300', 'bg-white', 'text-gray-700', 'hover:bg-gray-50');
+        
+        // Tampilkan area file, sembunyikan area manual
+        fileArea.classList.remove('hidden');
+        manualArea.classList.add('hidden');
+        
+        // Hapus required dari textarea
+        if (messageTextarea) {
+            messageTextarea.removeAttribute('required');
+        }
+    });
+}
+
+// Upload File Teks (.txt)
+function initializeTextFileUpload() {
+    const textFileUploadArea = document.getElementById('textFileUploadArea');
+    const textFileInput = document.getElementById('textFileInput');
+    const textFilePreview = document.getElementById('textFilePreview');
+    const textFileName = document.getElementById('textFileName');
+    const textFileContent = document.getElementById('textFileContent');
+    const textFileCharCount = document.getElementById('textFileCharCount');
+    const removeTextFileBtn = document.getElementById('removeTextFile');
+    const textUploadContent = document.getElementById('textUploadContent');
+
+    // Jika elemen tidak ditemukan, keluar dari fungsi
+    if (!textFileUploadArea || !textFileInput) return;
+
+    // Event klik untuk membuka dialog file
+    textFileUploadArea.addEventListener('click', () => {
+        textFileInput.click();
+    });
+
+    // Event drag and drop
+    textFileUploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        textFileUploadArea.style.borderColor = '#3B82F6';
+        textFileUploadArea.style.backgroundColor = '#EFF6FF';
+    });
+
+    textFileUploadArea.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        textFileUploadArea.style.borderColor = '#D1D5DB';
+        textFileUploadArea.style.backgroundColor = '';
+    });
+
+    textFileUploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        textFileUploadArea.style.borderColor = '#D1D5DB';
+        textFileUploadArea.style.backgroundColor = '';
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleTextFileSelection(files[0]);
+        }
+    });
+
+    // Event saat file dipilih melalui dialog
+    textFileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleTextFileSelection(e.target.files[0]);
+        }
+    });
+
+    // Event untuk tombol hapus file
+    if (removeTextFileBtn) {
+        removeTextFileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetTextFileUpload();
+        });
+    }
+
+    // Fungsi untuk menangani file .txt yang dipilih
+    function handleTextFileSelection(file) {
+        // Validasi tipe file
+        if (file.type !== 'text/plain' && !file.name.endsWith('.txt')) {
+            alert('Format file tidak didukung. Gunakan file .txt');
+            return;
+        }
+
+        // Validasi ukuran file (maksimal 3MB untuk file teks)
+        if (file.size > 3 * 1024 * 1024) {
+            alert('Ukuran file teks terlalu besar. Maksimal 3MB');
+            return;
+        }
+
+        // Baca isi file
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const content = e.target.result;
+            
+            // Tampilkan preview
+            if (textFileName && textFileContent && textFileCharCount && textFilePreview) {
+                textFileName.textContent = file.name;
+                textFileContent.textContent = content;
+                textFileCharCount.textContent = content.length;
+                textFilePreview.classList.remove('hidden');
+                
+                // Update konten area upload
+                if (textUploadContent) {
+                    textUploadContent.innerHTML = `
+                        <i class="fas fa-check-circle text-4xl text-green-500 mb-4"></i>
+                        <p class="text-lg font-medium text-green-700 mb-2">File berhasil dipilih</p>
+                        <p class="text-sm text-gray-500">Klik untuk mengganti file</p>
+                    `;
+                }
+                
+                // Ubah warna area upload
+                textFileUploadArea.style.borderColor = '#089c00ff';
+                textFileUploadArea.style.backgroundColor = '#ECFDF5';
+            }
+        };
+        reader.readAsText(file, 'UTF-8');
+
+        // Set file ke input
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        textFileInput.files = dataTransfer.files;
+    }
+
+    // Fungsi untuk reset upload file teks
+    function resetTextFileUpload() {
+        textFileInput.value = '';
+        if (textFilePreview) {
+            textFilePreview.classList.add('hidden');
+        }
+        if (textUploadContent) {
+            textUploadContent.innerHTML = `
+                <i class="fas fa-file-upload text-5xl text-gray-400 mb-4"></i>
+                <p class="text-lg font-medium text-gray-700">Klik untuk upload file .txt</p>
+                <p class="text-sm text-gray-500">atau drag and drop file di sini</p>
+                <p class="text-xs text-gray-400 mt-2">
+                    File teks (.txt) dengan encoding UTF-8 (Maks. 3MB)
+                </p>
+            `;
+        }
+        textFileUploadArea.style.borderColor = '#D1D5DB';
+        textFileUploadArea.style.backgroundColor = '';
+    }
+}
+
 // Validasi Form
 // Menangani loading state dan mencegah double submit
 function initializeFormValidation() {
@@ -192,7 +378,7 @@ function initializeFormValidation() {
 }
 
 // Menyalin pesan hasil ekstraksi ke clipboard
-function copyMessage() {
+function copyMessage(event) {
     const messageElement = document.querySelector('[data-message]');
     if (!messageElement) return;
     
@@ -204,12 +390,14 @@ function copyMessage() {
         const button = event.target.closest('button');
         const originalText = button.innerHTML;
         button.innerHTML = '<i class="fas fa-check mr-2"></i>Tersalin!';
-        button.style.backgroundColor = '#007018ff';
+        button.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+        button.classList.add('bg-green-700');
         
         // Kembalikan tampilan button setelah 2 detik
         setTimeout(() => {
             button.innerHTML = originalText;
-            button.style.backgroundColor = '';
+            button.classList.remove('bg-green-700');
+            button.classList.add('bg-blue-600', 'hover:bg-blue-700');
         }, 2000);
     }).catch(function() {
         // Tampilkan error jika gagal
